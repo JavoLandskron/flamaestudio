@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ewu Ginger: caso FLAMA, estudio de branding en Valdivia</title>
+<meta name="description" content="EWU empezó como una ginger beer artesanal hecha en una cabaña en Niebla. Desde FLAMA construimos una marca que podía llegar a las góndolas de Jumbo.">
+<link rel="canonical" href="https://flamaestudio.cl/casos/ewu-ginger">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="FLAMA">
+<meta property="og:locale" content="es_CL">
+<meta property="og:title" content="Ewu Ginger: caso FLAMA">
+<meta property="og:description" content="EWU empezó como una ginger beer artesanal hecha en una cabaña en Niebla. Desde FLAMA construimos una marca que podía llegar a las góndolas de Jumbo.">
+<meta property="og:url" content="https://flamaestudio.cl/casos/ewu-ginger">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" data-flama href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Cpath fill="%23FE5023" d="M32 61C7.5 61 6 37.5 17 27.4C22 23 24.5 13 34.5 5C33 15 43 19 46.4 31.4C57.9 41.6 55.5 61 32 61Z"/%3E%3Cpath fill="%238800EE" d="M32 60C19.2 60 18.5 48.4 24.3 43.2C27 40.6 28.6 35 33.4 31C33.2 37 38 40 39.3 44.6C45 49.6 44.8 60 32 60Z"/%3E%3C/svg%3E'>
+<script>
+/* FLAMA: favicon animado. Llama plana naranja con núcleo violeta que se mueve en la pestaña.
+   Si el navegador no deja animar o la persona pide menos movimiento, queda la llama fija. */
+(function(){
+  var link=document.querySelector('link[rel="icon"][data-flama]');
+  if(!link)return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var S=64,c=document.createElement('canvas');c.width=c.height=S;
+  var x=c.getContext('2d');if(!x||!c.toDataURL)return;
+  var OR='#FE5023',VI='#8800EE';
+  function flame(cx,by,w,h,t,p,col){
+    var s=Math.sin;
+    var tx=cx+w*.22*s(t*2+p)+w*.08*s(t*5+p),ty=by-h+h*.07*s(t*3+p);
+    var lx=cx-w*.62+w*.06*s(t*3+p+.7),ly=by-h*.6+h*.05*s(t*2+p+1.1);
+    var rx=cx+w*.6+w*.06*s(t*2+p+1),ry=by-h*.52+h*.06*s(t*3+p+2);
+    x.beginPath();x.moveTo(cx,by);
+    x.bezierCurveTo(cx-w*1.02,by,cx-w*1.08,by-h*.42,lx,ly);
+    x.bezierCurveTo(lx+w*.2,ly-h*.16,tx-w*.22,ty+h*.24,tx,ty);
+    x.bezierCurveTo(tx+w*.12,ty+h*.26,rx-w*.12,ry-h*.16,rx,ry);
+    x.bezierCurveTo(cx+w*1.08,by-h*.36,cx+w*.98,by,cx,by);
+    x.closePath();x.fillStyle=col;x.fill();
+  }
+  function draw(t){
+    x.clearRect(0,0,S,S);
+    flame(32,61,24,56,t,0,OR);
+    var k=Math.max(0,Math.sin(t));
+    if(k>.05)flame(15,44,6*k,22*k,t,2,OR);
+    flame(32,60,12.5,29+3*Math.sin(t*4),t,1.3,VI);
+  }
+  var frames=[],N=10;
+  for(var i=0;i<N;i++){draw(i/N*Math.PI*2);frames.push(c.toDataURL('image/png'))}
+  var f=0;
+  setInterval(function(){f=(f+1)%N;link.href=frames[f]},110);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "Ewu Ginger: caso FLAMA", "about": {"@type": "Brand", "name": "Ewu Ginger"}, "genre": "Ginger beer artesanal", "locationCreated": {"@type": "Place", "name": "Niebla, Chile"}, "inLanguage": "es-CL", "url": "https://flamaestudio.cl/casos/ewu-ginger", "description": "EWU empezó como una ginger beer artesanal hecha en una cabaña en Niebla. Desde FLAMA construimos una marca que podía llegar a las góndolas de Jumbo. Diseñamos un envase para que, entre tanta lata conocida, alguien parara y dijera: «¿WTF es EWU?». Hasta hoy nadie sabe ni pronunciarlo, pero la curiosidad hizo que la sacaran de la góndola y abrieran la lata.", "creator": {"@type": "ProfessionalService", "name": "FLAMA", "legalName": "FLAMA ESTUDIO SPA", "url": "https://flamaestudio.cl"}}</script>
+<style>
+:root{--or:#FE5023;--ne:#000;--bg:#000;--tx:#eae9dd;--vi:#8800EE;--g:max(2.2vw,14px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:600 15px/1.18 Archivo,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+html,body,a,button{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ctext x='2' y='26' font-size='26'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E") 14 14,auto}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--or);color:var(--tx)}
+.c{opacity:.62;margin-right:6px}
+.bar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:var(--g);background:linear-gradient(var(--bg) 60%,transparent)}
+.bar .home img{display:block;height:clamp(34px,4.2vw,52px);width:auto}
+.bar nav{display:flex;gap:28px}.bar nav a{opacity:.7}.bar nav a:hover,.bar nav a[aria-current]{opacity:1}
+main{padding:0 var(--g)}
+.head{min-height:calc(100svh - 120px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--g);align-content:space-between;padding-bottom:var(--g)}
+.head .lbl{grid-column:1 / span 2;font-size:15px}
+.head.nl{min-height:0;padding-top:clamp(80px,22vh,260px);align-content:end;row-gap:clamp(40px,10vh,120px)}
+.stage{grid-column:1 / -1;display:grid;place-items:center;padding:clamp(20px,6vh,80px) 0}
+.logo{width:min(calc(46vh * var(--wr)),62vw,640px);background:url(../img/marcas.svg) no-repeat;opacity:0;transform:translateY(24px) scale(.98);animation:in 1s .1s cubic-bezier(.2,.7,.2,1) forwards}
+.logo.wm{width:auto;font-size:clamp(64px,12vw,220px);font-weight:600;letter-spacing:-.06em;line-height:.85;margin:0}
+h1{grid-column:1 / span 3;margin:0;font-weight:500;font-size:clamp(44px,5.2vw,96px);line-height:.88;letter-spacing:-.045em}
+.meta{grid-column:4;align-self:end;font-size:15px;display:grid;gap:4px}
+.meta span{opacity:.62}
+.story{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--g);padding:clamp(48px,12vh,140px) 0;border-top:1px solid rgba(234,233,221,.3)}
+.story .lbl{grid-column:1}
+.story p{grid-column:2 / span 2;margin:0;font-size:clamp(18px,1.6vw,26px);line-height:1.22;letter-spacing:-.02em;font-weight:500;max-width:30em}
+.gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--g);padding-bottom:clamp(48px,10vh,120px)}
+.gal .lbl{grid-column:1 / -1}
+.gal figure{margin:0;grid-column:span 2}.gal figure.full{grid-column:1 / -1}
+.gal img,.gal video{display:block;width:100%;height:auto}
+.gal figcaption{font-size:13px;opacity:.62;margin-top:8px}
+.next{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--g);padding:clamp(40px,8vh,100px) 0 var(--g);border-top:1px solid rgba(234,233,221,.3)}
+.next .lbl{grid-column:1}
+.next a.go{grid-column:2 / -1;font-weight:500;font-size:clamp(44px,5.2vw,96px);line-height:.88;letter-spacing:-.045em}
+.next a.go:hover{color:var(--or)}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:clamp(60px,12vh,140px) var(--g) var(--g);font-size:15px}
+footer .lb{opacity:.62;margin-right:6px}footer a:hover{color:var(--or)}
+.fade{opacity:0;transform:translateY(24px);animation:in .9s cubic-bezier(.2,.7,.2,1) forwards}
+.d1{animation-delay:.25s}.d2{animation-delay:.4s}
+@keyframes in{to{opacity:1;transform:none}}
+@media(max-width:820px){
+  .bar nav{gap:14px;font-size:14px}.bar nav .hm{display:none}
+  h1{grid-column:1 / -1;font-size:clamp(36px,10.5vw,80px)}
+  .meta{grid-column:1 / -1;grid-auto-flow:column;justify-content:start;gap:4px 24px}
+  .story .lbl,.story p,.next .lbl,.next a.go{grid-column:1 / -1}
+  .next a.go{font-size:clamp(36px,10.5vw,80px)}
+  .gal figure{grid-column:1 / -1}
+  .logo{width:min(calc(40vh * var(--wr)),78vw)}
+}
+@media (prefers-reduced-motion:reduce){.logo,.fade{animation:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="home" href="../index.html" aria-label="FLAMA, volver al inicio"><img src="../img/flama.png" alt="FLAMA"></a>
+  <nav aria-label="Principal">
+    <a class="hm" href="../index.html">Índice</a>
+    <a href="../index.html#marcas">Hall of Flame</a>
+    <a href="../index.html#brief">Brief</a>
+    <a href="mailto:hola@flamaestudio.cl?subject=Quiero%20cotizar%20con%20FLAMA">Cotizar</a>
+  </nav>
+</header>
+<main>
+  <section class="head">
+    <p class="lbl fade"><span class="c">(02)</span>Hall of Flame®</p>
+    <div class="stage"><div class="logo" role="img" aria-label="Logo de Ewu Ginger" style="aspect-ratio:97.2/47.2;--wr:2.059;background-size:629.63% auto;background-position:37.26% 18.29%"></div></div>
+    <h1 class="fade d1">Ewu Ginger</h1>
+    <p class="meta fade d2"><span>Ginger beer artesanal</span>Niebla</p>
+  </section>
+  <section class="story" aria-label="La historia">
+    <p class="lbl"><span class="c">(1)</span>La historia</p>
+    <p>EWU empezó como una ginger beer artesanal hecha en una cabaña en Niebla. Desde FLAMA construimos una marca que podía llegar a las góndolas de Jumbo. Diseñamos un envase para que, entre tanta lata conocida, alguien parara y dijera: «¿WTF es EWU?». Hasta hoy nadie sabe ni pronunciarlo, pero la curiosidad hizo que la sacaran de la góndola y abrieran la lata.</p>
+  </section>
+  
+  <nav class="next" aria-label="Siguiente caso">
+    <p class="lbl"><span class="c">(03)</span>Siguiente caso</p>
+    <a class="go" href="da-nikola.html">Da Nikola</a>
+  </nav>
+</main>
+<footer>
+  <p><span class="lb">Arde con nosotros:</span><a href="mailto:hola@flamaestudio.cl">hola@flamaestudio.cl</a></p>
+  <p><a href="https://www.instagram.com/la___flama/" rel="noopener">@la___flama</a></p>
+</footer>
+</body>
+</html>

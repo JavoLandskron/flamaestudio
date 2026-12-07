@@ -1,0 +1,9 @@
+{
+  "name": "super-poetry-ab40",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  "routes": [
+    { "pattern": "flamaestudio.cl", "custom_domain": true },
+    { "pattern": "www.flamaestudio.cl", "custom_domain": true }
+  ]
+}

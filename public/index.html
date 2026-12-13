@@ -593,6 +593,7 @@ document.addEventListener('click',e=>{
 /* Al entrar: parte arriba, la animación la mueve el scroll */
 try{history.scrollRestoration='manual'}catch(e){}
 if(!location.hash)scrollTo(0,0);
+else if(location.hash==='#brief'){const jb=()=>{const el=document.getElementById('brief');if(el)scrollTo(0,el.getBoundingClientRect().top+scrollY)};jb();addEventListener('load',()=>{jb();setTimeout(jb,300)})}
 
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
 document.querySelectorAll('.cases .logos').forEach(c=>io.observe(c));

@@ -1,7 +1,14 @@
 {
   "name": "super-poetry-ab40",
+  "main": "./api/index.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "flama-juego-mapocho", "database_id": "a0c887e9-7442-4084-af8c-380886020f6b" }
+  ],
+  "ratelimits": [
+    { "name": "LIMITE", "namespace_id": "4107", "simple": { "limit": 60, "period": 60 } }
+  ],
   "routes": [
     { "pattern": "flamaestudio.cl", "custom_domain": true },
     { "pattern": "www.flamaestudio.cl", "custom_domain": true }

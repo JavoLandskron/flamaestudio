@@ -112,6 +112,7 @@ button:active{transform:scale(.95)}
 @media(min-width:760px){.papel .cue{columns:2;column-gap:26px;column-rule:1px solid #999}}
 #carta .ley{font-size:14px;font-weight:500;white-space:normal}
 #opc{display:grid;gap:10px;margin-top:22px}
+#nom label{display:block;font-weight:700;font-size:17px;margin-bottom:7px}#nom input{width:100%;box-sizing:border-box;min-height:56px;padding:10px 15px;border:3px solid var(--toxico);border-radius:12px;background:#fff;color:#000;font:700 20px/1.2 Archivo,Arial,sans-serif;user-select:text;-webkit-user-select:text}#nom input:focus-visible{outline:3px solid #fff;outline-offset:3px}#carta #nom p{font-size:15px;font-weight:500;margin:9px 0 0;white-space:normal}#carta #nom .mal{color:#ff8f7a;font-weight:700}
 #titulo #betapas{flex:1;background:var(--crema);color:var(--ink)}#titulo nav button{flex:1}
 .lista button{border-radius:12px}.viene{margin-top:18px;border-top:2px solid #444;padding-top:14px}.viene h3{margin:0 0 10px;font:700 22px/1.1 Archivo,Arial,sans-serif}#carta .viene p{margin:0 0 11px;font-size:16px;font-weight:500;line-height:1.4}.viene b{display:block;color:var(--toxico)}
 #carta.dia{padding-bottom:0}#carta.dia #opc{position:sticky;bottom:0;background:#000;padding:12px 0 18px;margin-top:8px}#carta.dia #cp{margin-bottom:16px}
@@ -133,6 +134,7 @@ button:active{transform:scale(.95)}
 <section class="op" id="nogales"><h3>Opinar</h3><p><b id="plazo"></b> El Ministerio del Medio Ambiente decide cómo proteger el santuario Los Nogales, en la zona de la mina, y cualquiera puede escribirle. La minera pide una categoría que le permita seguir usando su infraestructura ahí. Una campaña ciudadana pide más protección.</p><a href="https://mma.gob.cl/ministerio-del-medio-ambiente-inicia-proceso-de-homologacion-de-cuatro-areas-protegidas-y-abre-periodo-de-informacion-publica/">Ver cómo participar</a><button data-copia="homologaciones@mma.gob.cl">Copiar el correo</button></section>
 <section class="op" id="op3"><h3>Reportar</h3><p>¿Viste algo en el río? El Observatorio Ciudadano recibe fotos y registros. Es gratis y toma unos tres minutos. No entres al agua.</p><a href="https://ocdmapocho.cl/">Ir al observatorio</a></section>
 <section class="op" id="op4"><h3>Compartir</h3><p>Sube a tus historias un dato real con un personaje del río, o pásale el juego a alguien que no sepa qué pasó.</p><button class="lleno" id="bhist">Crear una historia</button><button data-copia="https://flamaestudio.cl/quehicieroncontigo">Copiar el enlace</button></section>
+<section class="op" id="op5" hidden><h3>Tu nombre</h3><p id="regt"></p><button id="bnom"></button><button id="bborra">Borrar mi nombre</button></section>
 <p class="ley">Son iniciativas de otras organizaciones. Lee qué pide cada una antes de sumarte.</p><h2 class="men">Volver al juego</h2></div>
 <div id="historia" hidden><img id="him" alt=""></div><div id="hoja" hidden></div><div id="opc"></div></div></section>
 
@@ -631,8 +633,29 @@ const MEJ=[
  ['Raíz honda','Cada acierto limpia el doble.',()=>G.compost*=2]];
 function carta(t,p,op,regla=''){$('cr').innerHTML=regla;$('cr').hidden=!regla;$('hoja').hidden=$('accion').hidden=$('historia').hidden=true;$('carta').className='';$('ct').hidden=$('cp').hidden=false;$('hud').hidden=true;$('titulo').hidden=true;$('carta').hidden=false;$('ct').textContent=t;$('cp').textContent=p;$('opc').innerHTML='';$('opc').className='';if(regla)$('carta').className='dia';
   const abre=ahora;op.forEach(([a,b,f])=>{const k=document.createElement('button');k.textContent=a;if(b){const s=document.createElement('small');s.textContent=b;k.append(s)}k.onclick=()=>{if(ahora-abre>.35)f()};$('opc').append(k)});$('carta').scrollTop=0}
-function guarda(){const n=G.pts>record;if(n){record=G.pts;try{localStorage.setItem('coipo-record',record)}catch(e){}}return n}
+function guarda(){anota().catch(()=>{});const n=G.pts>record;if(n){record=G.pts;try{localStorage.setItem('coipo-record',record)}catch(e){}}return n}
 const bajo=f=>{const n=VECINOS[f.k][0];return n[0].toLowerCase()+n.slice(1)};
+// ---------- registro de participantes: solo en el sitio propio, siempre voluntario
+const API='/api/mapocho';let yo=null,sinNombre=false;
+try{const y=JSON.parse(localStorage.getItem('mapocho-nombre')||'null');if(y&&y.id)yo=y;else if(y)sinNombre=true}catch(e){}
+function recuerda(v){try{v?localStorage.setItem('mapocho-nombre',JSON.stringify(v)):localStorage.removeItem('mapocho-nombre')}catch(e){}}
+const uuid=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return[h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-')};
+const manda=(m,d)=>fetch(API,{method:m,headers:{'content-type':'application/json'},body:JSON.stringify(d),keepalive:true}).then(r=>{if(!r.ok)throw r.status});
+// se llama al terminar cada día o etapa; si falla la red, el próximo envío lo repone
+function anota(){if(!propio||!yo)return Promise.resolve();return manda('POST',{id:yo.id,nombre:yo.n,dias:G.et==null?G.dia:0,etapas:ETAPAS.filter(e=>vistas[e.id]).length,puntos:G.pts})}
+function conNombre(sigue){if(!propio||yo||sinNombre)return sigue();pideNombre(sigue,true)}
+function pideNombre(sigue,alEntrar){modo='carta';
+  const listo=async otra=>{const i=$('nin'),n=i.value.replace(/\s+/g,' ').trim(),m=$('nmal');if(!n){m.textContent='Escribe un nombre o un apodo.';i.focus();return}
+    if(!yo||otra)yo={id:uuid()};yo.n=n;sinNombre=false;recuerda(yo);i.blur();
+    if(alEntrar){anota().catch(()=>{});return sigue()}
+    m.textContent='';try{await anota();sigue()}catch(e){m.textContent='No hay conexión con el registro. Quedó en este teléfono y se envía cuando termines un día.'}};
+  carta(alEntrar?'¿Quién baja al río?':'Tu nombre en el registro.',alEntrar?'Deja tu nombre entre quienes defendieron el Mapocho.':'',alEntrar?[['Dejar mi nombre y jugar','',()=>listo()],['Jugar sin nombre','',()=>{sinNombre=true;recuerda('no');sigue()}]]:[[yo?'Guardar el cambio':'Guardar mi nombre','',()=>listo()],...(yo?[['Es otra persona','Se guarda aparte, sin tocar el nombre anterior.',()=>listo(true)]]:[]),['Volver','',sigue]]);
+  $('hoja').hidden=false;$('hoja').innerHTML='<form id="nom"><label for="nin">Nombre o apodo</label><input id="nin" maxlength="30" autocomplete="nickname" autocapitalize="words" enterkeyhint="done"><p class="mal" id="nmal" role="alert"></p><p>FLAMA guarda este nombre y hasta dónde llegas en el juego. No se publica. Lo puedes borrar cuando quieras en “Ver qué puedo hacer”.</p></form>';
+  $('nom').onsubmit=e=>{e.preventDefault();listo()};if(yo&&!alEntrar)$('nin').value=yo.n}
+function registro(){$('op5').hidden=!propio;if(!propio)return;const t=$('regt'),b=yo?`Estás en el registro como ${yo.n}.`:'Todavía no dejas tu nombre entre quienes defendieron el Mapocho.';t.textContent=b;$('bnom').textContent=yo?'Cambiar el nombre':'Dejar mi nombre';$('bborra').hidden=!yo;
+  fetch(API).then(r=>r.json()).then(d=>{if(d.total>1&&t.textContent==b)t.textContent=b+` Van ${d.total.toLocaleString('es-CL')} personas.`}).catch(()=>{})}
+$('bnom').onclick=()=>{const b=ultAccion;pideNombre(()=>accion(...b))};
+$('bborra').onclick=async()=>{const b=$('bborra');b.disabled=true;try{await manda('DELETE',{id:yo.id});yo=null;sinNombre=true;recuerda('no');registro();$('regt').textContent='Listo. Tu nombre ya no está en el registro.'}catch(e){$('regt').textContent='No se pudo borrar. Revisa la conexión e inténtalo de nuevo.'}b.disabled=false};
 function aprende(sigue){const n=G.dia-1,H=HECHOS[n];if(!H||G.datos>n)return sigue();modo='carta';
   carta('','',[[n<6?`Seguir al ${DIAS[n+1].toLowerCase()}`:'Terminar','',()=>{SABER[n]?.[1]();G.datos=n+1;sigue()}],['Compartir','',()=>historia(n,()=>aprende(sigue))]]);papel(cabeza(`Edición del ${DIAS[n].toLowerCase()}`)+breve(H,n));$('carta').className='papel breve'}
 /* ---------- imagen vertical para historias ---------- */
@@ -676,7 +699,7 @@ function muro(){const m=$('muro');m.className='';void m.offsetWidth;m.className=
 function repinta(){pintado=true;try{localStorage.setItem('mapocho-muro','1')}catch(e){}muro()}
 $('accion').addEventListener('click',e=>{if(e.target.closest('.op a,.op button'))repinta()});
 let ultAccion=[];
-function accion(vuelve,txt){ultAccion=[vuelve,txt];modo='carta';carta('','',[[txt,'',vuelve],['Leer todas las notas','Todas, con sus fuentes.',()=>fuera(vuelve,txt)],...(txt=='Volver al inicio'?[]:[['Volver al inicio','',alTitulo]])]);$('ct').hidden=$('cp').hidden=true;$('accion').hidden=false;$('carta').scrollTop=0;muro();
+function accion(vuelve,txt){ultAccion=[vuelve,txt];modo='carta';carta('','',[[txt,'',vuelve],['Leer todas las notas','Todas, con sus fuentes.',()=>fuera(vuelve,txt)],...(txt=='Volver al inicio'?[]:[['Volver al inicio','',alTitulo]])]);$('ct').hidden=$('cp').hidden=true;$('accion').hidden=false;$('carta').scrollTop=0;muro();registro();
   const q=Math.ceil((new Date(2027,0,1)-new Date())/864e5);$('nogales').hidden=document.querySelector('[data-ir=nogales]').hidden=q<1;$('plazo').textContent=q==1?'Hoy es el último día.':`Quedan ${q} días, hasta el 31 de diciembre.`}
 $('bhist').onclick=()=>{const b=ultAccion;historia(0,()=>accion(...b))};
 document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>$(b.dataset.ir).scrollIntoView({behavior:calmo?'auto':'smooth'}));
@@ -700,7 +723,7 @@ function finEtapa(){const i=G.et,e=ETAPAS[i];vistas[e.id]=1;try{localStorage.set
   const ver=()=>{modo='carta';const u=i+1<ETAPAS.length;carta('','',[[u?`Seguir a la etapa ${i+3}`:'Ver qué puedo hacer','',u?()=>etapa(i+1):()=>accion(etapas,'Ver las etapas')],['Compartir','',()=>historia(HECHOS.length+i,ver)]]);papel(cabeza(`Etapa ${i+2}`)+breve(e.nota,e.nota.i));$('carta').className='papel breve'};ver()}
 function finDia(){if(G.et!=null)return finEtapa();if(G.dia%7==3){G.salvas=vivas();G.pts+=G.salvas*200}G.pts+=quedan().length*100;G.dia++;guarda();son('listo');
   aprende(G.dia==7?final:ofrece)}
-function final(){modo='carta';carta('Mapocho corre por mis venas.',`Es lunes otra vez.\nEl río sigue raro.\nEl caso también sigue.\n\nYo voy a seguir acá.\nNo por valiente. Acá vivo.\n\nSe quedaron conmigo ${lista(quedan().map(bajo))}.\nY los que volvieron con las totoras.\n\n${G.desp?'El presidente despertó y volvió a acostarse.':'El presidente siguió durmiendo.'}\n\n${G.pts.toLocaleString('es-CL')} puntos.`,[['Ver qué puedo hacer','Firmar, opinar, reportar o compartir.',()=>accion(etapas,'Ver las etapas')],...(ETAPAS.length?[['Seguir con el caso',`Etapa 2: ${ETAPAS[0].nombre}.`,()=>etapa(0)]]:[])])}
+function final(){modo='carta';carta('Mapocho corre por mis venas.',`Es lunes otra vez.\nEl río sigue raro.\nEl caso también sigue.\n\nYo voy a seguir acá.\nNo por valiente. Acá vivo.\n\nSe quedaron conmigo ${lista(quedan().map(bajo))}.\nY los que volvieron con las totoras.\n\n${G.desp?'El presidente despertó y volvió a acostarse.':'El presidente siguió durmiendo.'}\n\n${G.pts.toLocaleString('es-CL')} puntos.${propio&&yo?`\nQuedaste en el registro, ${yo.n}.`:''}`,[['Ver qué puedo hacer','Firmar, opinar, reportar o compartir.',()=>accion(etapas,'Ver las etapas')],...(ETAPAS.length?[['Seguir con el caso',`Etapa 2: ${ETAPAS[0].nombre}.`,()=>etapa(0)]]:[])])}
 function pierde(){modo='carta';son('pierde');const n=guarda();const solo=!quedan().length;carta('Qué hicieron contigo.',`${solo?'Se fueron todos.\nEl agua sigue pasando. No es lo mismo que un río.\n\n':(G.et!=null?`El río no aguantó la etapa ${G.et+2}.\n\n`:`El río aguantó hasta el ${DIAS[G.dia%7].toLowerCase()}.\n\n`)}Mañana va a haber un comunicado.\nVa a decir que lamentan la situación.\n\nLa situación era un río.\n\n${G.pts.toLocaleString('es-CL')} puntos${n?'. Es tu mejor marca.':'. Tu mejor marca: '+record.toLocaleString('es-CL')+'.'}`,[[G.et!=null?'Repetir la etapa':'Repetir el día','Vuelves con el río a 40% y sin puntos.',()=>{G.rel=40;G.pts=0;G.fauna.forEach(f=>{f.fue=0;f.s=80});armaDia()}],['Desde el lunes','Antes de que se corte la luz.',empieza],['Ver qué puedo hacer','Firmar, opinar, reportar o compartir.',()=>accion(alTitulo,'Volver al inicio')]])}
 function fuera(vuelve,txt){modo='carta';carta('','',[['Ver qué puedo hacer','',()=>accion(vuelve,txt)],[txt,'',vuelve]]);
   papel(cabeza('Edición completa. Hechos reales, reunidos de prensa y fuentes oficiales')+TODAS.map((h,i)=>hecho(h,h.i??i)).join('')+'<p class="baj">Este no es un medio de prensa: es un resumen hecho para el juego. Lee siempre las fuentes. La Minera Don Lucro es inventada.</p>')}
@@ -740,8 +763,8 @@ $('gatillo').addEventListener('pointerdown',e=>{e.preventDefault();audio();dispa
 $('gatillo').addEventListener('click',e=>{if(e.detail==0)dispara()});
 $('recarga').onclick=recarga;$('bpausa').onclick=pausa;
 $('bson').onclick=()=>{mudo=!mudo;$('bson').textContent=mudo?'Mudo':'Son';if(mas)mas.gain.value=mudo?0:.5};
-$('jugar').onclick=()=>{audio();empieza()};
-$('betapas').onclick=()=>{audio();etapas()};
+$('jugar').onclick=()=>{audio();conNombre(empieza)};
+$('betapas').onclick=()=>{audio();conNombre(etapas)};
 $('ayuda').onclick=()=>{audio();visto=false;G=nuevo();plantas=[];armaDia()};
 $('verdad').onclick=()=>fuera(alTitulo,'Volver al inicio');
 addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){tecla[e.key]=1;if(modo=='juego')e.preventDefault()}if(modo!='juego'||e.repeat)return;if(e.key==' '){e.preventDefault();document.activeElement?.blur();dispara()}if(e.key=='r'||e.key=='R')recarga();if(e.key=='p'||e.key=='Escape')pausa()});

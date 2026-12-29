@@ -135,7 +135,7 @@ button:active{transform:scale(.95)}
 <section class="op" id="op3"><h3>Reportar</h3><p>¿Viste algo en el río? El Observatorio Ciudadano recibe fotos y registros. Es gratis y toma unos tres minutos. No entres al agua.</p><a href="https://ocdmapocho.cl/">Ir al observatorio</a></section>
 <section class="op" id="op4"><h3>Compartir</h3><p>Sube a tus historias un dato real con un personaje del río, o pásale el juego a alguien que no sepa qué pasó.</p><button class="lleno" id="bhist">Crear una historia</button><button data-copia="https://flamaestudio.cl/quehicieroncontigo">Copiar el enlace</button></section>
 <section class="op" id="op5" hidden><h3>Tu nombre</h3><p id="regt"></p><button id="bnom"></button><button id="bborra">Borrar mi nombre</button></section>
-<p class="ley">Son iniciativas de otras organizaciones. Lee qué pide cada una antes de sumarte.</p><h2 class="men">Volver al juego</h2></div>
+<p class="ley">Son iniciativas de otras organizaciones. Lee qué pide cada una antes de sumarte. En flamaestudio.cl el juego cuenta cuántas personas juegan, sin identificar a nadie.</p><h2 class="men">Volver al juego</h2></div>
 <div id="historia" hidden><img id="him" alt=""></div><div id="hoja" hidden></div><div id="opc"></div></div></section>
 
 <script src="/quehicieroncontigo-etapas.js"></script>
@@ -633,7 +633,10 @@ const MEJ=[
  ['Raíz honda','Cada acierto limpia el doble.',()=>G.compost*=2]];
 function carta(t,p,op,regla=''){$('cr').innerHTML=regla;$('cr').hidden=!regla;$('hoja').hidden=$('accion').hidden=$('historia').hidden=true;$('carta').className='';$('ct').hidden=$('cp').hidden=false;$('hud').hidden=true;$('titulo').hidden=true;$('carta').hidden=false;$('ct').textContent=t;$('cp').textContent=p;$('opc').innerHTML='';$('opc').className='';if(regla)$('carta').className='dia';
   const abre=ahora;op.forEach(([a,b,f])=>{const k=document.createElement('button');k.textContent=a;if(b){const s=document.createElement('small');s.textContent=b;k.append(s)}k.onclick=()=>{if(ahora-abre>.35)f()};$('opc').append(k)});$('carta').scrollTop=0}
-function guarda(){anota().catch(()=>{});const n=G.pts>record;if(n){record=G.pts;try{localStorage.setItem('coipo-record',record)}catch(e){}}return n}
+// conteo anónimo: suma uno por navegador y por hito, sin nombre ni identificador
+let sumado={};try{sumado=JSON.parse(localStorage.getItem('mapocho-conteo')||'{}')}catch(e){}
+function cuenta(e){if(!propio||sumado[e])return;sumado[e]=1;try{localStorage.setItem('mapocho-conteo',JSON.stringify(sumado))}catch(x){}fetch(API+'/cuenta',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({e}),keepalive:true}).catch(()=>{})}
+function guarda(){if(G.et==null&&G.dia>0&&G.dia<8)cuenta('dia'+G.dia);anota().catch(()=>{});const n=G.pts>record;if(n){record=G.pts;try{localStorage.setItem('coipo-record',record)}catch(e){}}return n}
 const bajo=f=>{const n=VECINOS[f.k][0];return n[0].toLowerCase()+n.slice(1)};
 // ---------- registro de participantes: solo en el sitio propio, siempre voluntario
 const API='/api/mapocho';let yo=null,sinNombre=false;
@@ -654,6 +657,7 @@ function pideNombre(sigue,alEntrar){modo='carta';
   $('nom').onsubmit=e=>{e.preventDefault();listo()};if(yo&&!alEntrar)$('nin').value=yo.n}
 function registro(){$('op5').hidden=!propio;if(!propio)return;const t=$('regt'),b=yo?`Estás en el registro como ${yo.n}.`:'Todavía no dejas tu nombre entre quienes defendieron el Mapocho.';t.textContent=b;$('bnom').textContent=yo?'Cambiar el nombre':'Dejar mi nombre';$('bborra').hidden=!yo;
   fetch(API).then(r=>r.json()).then(d=>{if(d.total>1&&t.textContent==b)t.textContent=b+` Van ${d.total.toLocaleString('es-CL')} personas.`}).catch(()=>{})}
+document.querySelector('#op1 a').addEventListener('click',()=>cuenta('firma'));
 $('bnom').onclick=()=>{const b=ultAccion;pideNombre(()=>accion(...b))};
 $('bborra').onclick=async()=>{const b=$('bborra');b.disabled=true;try{await manda('DELETE',{id:yo.id});yo=null;sinNombre=true;recuerda('no');registro();$('regt').textContent='Listo. Tu nombre ya no está en el registro.'}catch(e){$('regt').textContent='No se pudo borrar. Revisa la conexión e inténtalo de nuevo.'}b.disabled=false};
 function aprende(sigue){const n=G.dia-1,H=HECHOS[n];if(!H||G.datos>n)return sigue();modo='carta';
@@ -686,7 +690,7 @@ const comparte=(()=>{try{return propio&&!!navigator.canShare&&navigator.canShare
 function archivo(u){const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new File([a],'que-hicieron-contigo.png',{type:'image/png'})}
 async function sube(){const u=$('him').src;if(!u.startsWith('data:'))return;const f=archivo(u);if(comparte){try{await navigator.share({files:[f]})}catch(e){}return}
   const a=document.createElement('a'),l=URL.createObjectURL(f);a.href=l;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(l),4000)}
-async function historia(n,vuelve){modo='carta';const op=[['Otro dato y personaje','',()=>historia((n+1)%TODAS.length,vuelve)],['Copiar enlace del juego','Para pegarlo en el sticker de enlace.',()=>copia($('opc').children[propio?2:1].firstChild,ENLACE)],['Volver','',vuelve]];
+async function historia(n,vuelve){cuenta('historia');modo='carta';const op=[['Otro dato y personaje','',()=>historia((n+1)%TODAS.length,vuelve)],['Copiar enlace del juego','Para pegarlo en el sticker de enlace.',()=>copia($('opc').children[propio?2:1].firstChild,ENLACE)],['Volver','',vuelve]];
   if(propio)op.unshift(comparte?['Compartir imagen','Elige Instagram y después Historia.',sube]:['Descargar imagen','Después súbela a tus historias de Instagram.',sube]);
   carta('Tu historia está lista.',comparte?'Compártela directo desde aquí, o mantén apretada la imagen para guardarla.':raton?propio?'Descárgala y súbela a tus historias de Instagram.':'Haz clic derecho en la imagen y guárdala. Después súbela a tus historias de Instagram.':'Mantén apretada la imagen y guárdala en tus fotos. Después súbela a tus historias de Instagram.',op);
   const im=$('him');im.alt=TODAS[n].h.t;im.removeAttribute('src');$('historia').hidden=false;$('carta').scrollTop=0;try{await Promise.all([document.fonts.load('900 50px "Londrina Solid"'),document.fonts.load('700 30px Archivo')])}catch(e){}im.src=dibujaHistoria(n)}
@@ -709,7 +713,7 @@ function ofrece(){modo='carta';const d=G.dia,ops=[...MEJ].sort(()=>Math.random()
   const censo=q.length==5?'':q.length==1?`Solo queda ${bajo(q[0])}.\n\n`:`Quedan ${lista(q.map(bajo))}.\n\n`;
   const l=G.salvas;G.salvas=-1;const p=censo+vuelta+(l<0?'':l?`Anoche quedaron ${l} ${l==1?'lechuga viva':'lechugas vivas'}.\n\n`:'Anoche no quedó ninguna lechuga.\n\n');
   carta(DIAS[d%7]+'.',p+(d>6&&d%7==0?'Otra semana.\nLas cámaras ya se fueron.\nEl agua sigue bajando.':BUMPS[d%7]),d<7?[['Bajar al río','',armaDia]]:ops.map(([a,b,f])=>[a,b,()=>{f();armaDia()}]),regla(d))}
-function empieza(){G=nuevo();plantas=[];modo='carta';carta('Lunes.',BUMPS[0],[['Bajar al río','',armaDia]],regla(0))}
+function empieza(){cuenta('juega');G=nuevo();plantas=[];modo='carta';carta('Lunes.',BUMPS[0],[['Bajar al río','',armaDia]],regla(0))}
 const NUEVO={1:['las noticias falsas','Teléfonos rosados que gritan. Se reenvían solos, te tapan la mira y te hacen temblar. Dispárale al primero.'],3:['el Timbre','Aprueba sin leer. Con cada timbrazo se abre otra llave de ácido. Dispárale primero a él, dos veces, y después cierra las llaves.'],4:['la Tijera','Recorta la fiscalización: echa al queltehue y te deja sin medidor. Es rápida.'],5:['el Escritorio','Tapa el río con carpetas. Puedes dispararles, pero salen más. Aguanta cuatro tiros.']};
 const regla=d=>`<b>Qué hacer hoy</b><p>${REGLAS[d%7]}</p>`+(NUEVO[d]?`<b>Nuevo: ${NUEVO[d][0]}</b><p>${NUEVO[d][1]}</p>`:'')+(d<7&&SABER[d-1]?`<b>Tu rifle</b><p>Con lo que leíste, ${SABER[d-1][0]}.</p>`:'');
 // ---------- etapas: niveles cortos que siguen el caso real
@@ -718,8 +722,8 @@ const nuevas=()=>ETAPAS.filter(e=>!vistas[e.id]).length;
 function marca(){const n=nuevas();$('betapas').textContent=n?`Etapas: ${n} ${n==1?'nueva':'nuevas'}`:'Etapas';$('betapas').hidden=!ETAPAS.length}
 function etapas(){modo='carta';carta('El caso, por etapas.','El juego avanza cuando avanza el caso real. Cada etapa es un nivel corto con una nota y sus fuentes. Puedes entrar a cualquiera.',[['Etapa 1. La semana del derrame','25 de noviembre al 27 de diciembre. Siete días.',empieza],...ETAPAS.map((e,i)=>[`Etapa ${i+2}. ${e.nombre}`,`${e.fecha}. ${vistas[e.id]?'Ya la jugaste.':'Nueva.'}`,()=>etapa(i)]),['Volver al inicio','',alTitulo]]);
   $('opc').className='lista';const h=new Date(),v=CASO.viene.filter(x=>{const[a,m,d]=x[0].split('-');return new Date(+a,m-1,+d+1)>h});if(v.length){const s=document.createElement('section');s.className='viene';s.innerHTML='<h3>Lo que viene</h3>'+v.map(x=>`<p><b>${x[1]}</b>${x[2]}</p>`).join('');$('opc').append(s)}}
-function etapa(i){const e=ETAPAS[i];G=nuevo();plantas=[];SABER.forEach(x=>x[1]());G.datos=6;G.et=i;G.dia=e.base;modo='carta';carta(`Etapa ${i+2}. ${e.nombre}.`,e.relato,[['Bajar al río','',armaDia]],`<b>Qué hacer</b><p>${e.hacer}</p>`)}
-function finEtapa(){const i=G.et,e=ETAPAS[i];vistas[e.id]=1;try{localStorage.setItem('mapocho-etapas',JSON.stringify(vistas))}catch(x){}guarda();son('listo');
+function etapa(i){cuenta('juega');const e=ETAPAS[i];G=nuevo();plantas=[];SABER.forEach(x=>x[1]());G.datos=6;G.et=i;G.dia=e.base;modo='carta';carta(`Etapa ${i+2}. ${e.nombre}.`,e.relato,[['Bajar al río','',armaDia]],`<b>Qué hacer</b><p>${e.hacer}</p>`)}
+function finEtapa(){cuenta('etapa');const i=G.et,e=ETAPAS[i];vistas[e.id]=1;try{localStorage.setItem('mapocho-etapas',JSON.stringify(vistas))}catch(x){}guarda();son('listo');
   const ver=()=>{modo='carta';const u=i+1<ETAPAS.length;carta('','',[[u?`Seguir a la etapa ${i+3}`:'Ver qué puedo hacer','',u?()=>etapa(i+1):()=>accion(etapas,'Ver las etapas')],['Compartir','',()=>historia(HECHOS.length+i,ver)]]);papel(cabeza(`Etapa ${i+2}`)+breve(e.nota,e.nota.i));$('carta').className='papel breve'};ver()}
 function finDia(){if(G.et!=null)return finEtapa();if(G.dia%7==3){G.salvas=vivas();G.pts+=G.salvas*200}G.pts+=quedan().length*100;G.dia++;guarda();son('listo');
   aprende(G.dia==7?final:ofrece)}
@@ -783,7 +787,7 @@ function cuadro(ms){
     if(modo!='carta'){dibuja();if(modo=='juego')hud()}}
   requestAnimationFrame(cuadro);
 }
-function parte(d){mide();marca();if(d&&d.G){G=Object.assign(nuevo(),d.G);G.cola=[];modo='juego';armaDia();pausa()}requestAnimationFrame(cuadro)}
+function parte(d){mide();marca();cuenta('abre');if(d&&d.G){G=Object.assign(nuevo(),d.G);G.cola=[];modo='juego';armaDia();pausa()}requestAnimationFrame(cuadro)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>modo=='juego'?{G}:{});
 hot?.ready?hot.ready(parte):parte(hot?.data);
 </script>
